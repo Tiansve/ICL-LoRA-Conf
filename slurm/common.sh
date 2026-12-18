@@ -1,13 +1,13 @@
 #!/bin/bash
 # Shared environment configuration sourced by Slurm batch scripts on UPPMAX Pelle.
-# Compute project: UPPMAX 2026/1-95 (uppmax2026-1-95)
-# Storage project: UPPMAX 2026/1-225 (/proj/uppmax2026-1-225)
+# Compute project: UPPMAX 2026/1-95 (override with -A uppmax2026-1-123 if needed)
+# Storage project: UPPMAX 2026/1-123 (/proj/uppmax2026-1-123)
 
 set -euo pipefail
 
 export UPPMAX_COMPUTE_ACCOUNT="${SBATCH_ACCOUNT:-uppmax2026-1-95}"
 export SBATCH_ACCOUNT="${UPPMAX_COMPUTE_ACCOUNT}"
-export UPPMAX_STORAGE_ROOT="/proj/uppmax2026-1-225"
+export UPPMAX_STORAGE_ROOT="/proj/uppmax2026-1-123"
 
 module load Python/3.12.3-GCCcore-13.3.0 2>/dev/null || module load Python 2>/dev/null || true
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import csv
 import logging
+import os
 import statistics
 import sys
 from collections.abc import Sequence
@@ -288,6 +289,12 @@ def main() -> int:
         writer.writerows(final_rows)
 
     log.info("wrote %d rows to %s", len(final_rows), args.out)
+    if backend == "vllm":
+        # Avoid vLLM V1 C++/ZMQ teardown GIL abort (SIGABRT 134) during Python 3.12 finalization.
+        logging.shutdown()
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(0)
     return 0
 
 

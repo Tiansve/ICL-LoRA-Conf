@@ -69,10 +69,8 @@ if [[ "${WITH_EXTERNAL}" -eq 1 ]]; then
 fi
 
 if [[ "${WITH_LLAMA_EN}" -eq 1 ]]; then
-    J_LICL=$(sbatch --parsable -A "${ACCOUNT}" --gpus="${GPU_TYPE}:1" --export=ALL,MODEL=llama3.1-8b,TGT=eng_Latn --array=0-11 slurm/02_icl_array.sh)
-    J_LLORA=$(sbatch --parsable -A "${ACCOUNT}" --gpus="${GPU_TYPE}:1" --export=ALL,MODEL=llama3.1-8b,TGT=eng_Latn --array=0-11 slurm/05_lora_array.sh)
-    echo "  [02] Llama-3.1-8B English ICL (0-11)       : Job ${J_LICL}"
-    echo "  [05] Llama-3.1-8B English LoRA (0-11)      : Job ${J_LLORA}"
+    J_LEN=$(sbatch --parsable -A "${ACCOUNT}" --gpus="${GPU_TYPE}:1" --array=0-3 slurm/10_llama_en_batched.sh)
+    echo "  [10] Llama-3.1-8B English batched (0-3, 3 langs/job): Job ${J_LEN}"
 fi
 
 echo "Monitor progress with: squeue --me"

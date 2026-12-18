@@ -1,4 +1,8 @@
 # UPPMAX Pelle (Linux, CUDA): isolated venv (.venv-comet) for neural MT scoring.
+# unbabel-comet 2.2.x requires numpy<2.0.0 and torchmetrics requires pkg_resources (setuptools<81).
 unbabel-comet>=2.2.2
+numpy>=1.26.0,<2.0.0
+setuptools<81
 pyyaml==6.0.3
--r requirements-analysis.txt
+sacrebleu==2.6.0
+jieba==0.42.1

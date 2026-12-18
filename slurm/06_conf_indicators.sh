@@ -24,8 +24,9 @@ python scripts/run_icl.py --model qwen3-8b --langs all-with-external --tgt eng_L
 python scripts/run_icl.py --model llama3.1-8b --langs all-with-external --tgt eng_Latn --split dev --k 0
 python scripts/run_icl.py --model llama3.1-8b --langs all-with-external --tgt eng_Latn --split devtest --k 0
 
-echo "[2/4] Computing Conditional Information Gain on dev..."
-python scripts/cond_info_gain.py --models qwen3-8b llama3.1-8b --langs all --split dev
+echo "[2/4] Computing Conditional Information Gain on dev (one process per model to release vLLM VRAM)..."
+python scripts/cond_info_gain.py --models qwen3-8b --langs all --split dev
+python scripts/cond_info_gain.py --models llama3.1-8b --langs all --split dev
 
 echo "[3/4] Computing BM25 / character 3-gram retrieval overlap on dev..."
 python scripts/retrieval_overlap.py --langs all

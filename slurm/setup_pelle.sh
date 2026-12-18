@@ -1,8 +1,8 @@
 #!/bin/bash
 # Environment setup and optional migration script on UPPMAX Pelle.
-# Recommended location under UPPMAX 2026/1-225 storage:
-#   mkdir -p /proj/uppmax2026-1-225/$USER
-#   cd /proj/uppmax2026-1-225/$USER
+# Recommended location under UPPMAX 2026/1-123 storage:
+#   mkdir -p /proj/uppmax2026-1-123/$USER
+#   cd /proj/uppmax2026-1-123/$USER
 #   git clone https://github.com/Tiansve/ICL-LoRA-Conf.git
 #   cd ICL-LoRA-Conf
 #   bash slurm/setup_pelle.sh [--migrate-from /proj/uppmax2026-1-123/$USER/RD_Prj] [--copy-cache] [--skip-comet]
@@ -107,6 +107,9 @@ python scripts/download_flores.py
 echo "[5/5] Updating nested pools, tokenizer parity, and retrieval overlap..."
 python scripts/make_pools.py
 python scripts/tokenizer_parity.py
+deactivate
+
+activate_infer
 python scripts/retrieval_overlap.py
 deactivate
 
