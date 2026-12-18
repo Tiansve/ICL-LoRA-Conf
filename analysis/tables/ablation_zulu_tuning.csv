@@ -1,0 +1,5 @@
+model,src,tgt,rank,learning_rate,mean_chrf,mean_bleu,mean_chrfpp,chrf_N50,chrf_N200,chrf_N997
+qwen3-8b,zul_Latn,cmn_Hans,8,0.0001,12.9665,11.5617,14.8471,11.0912,12.9799,14.8284
+qwen3-8b,zul_Latn,cmn_Hans,16,0.0001,12.7573,11.1461,14.6311,10.7951,12.6864,14.7903
+qwen3-8b,zul_Latn,cmn_Hans,16,0.0002,12.227,10.5809,14.0197,10.147,11.7476,14.7863
+qwen3-8b,zul_Latn,cmn_Hans,8,0.0002,12.2219,10.7593,14.0943,9.55,12.5357,14.5799

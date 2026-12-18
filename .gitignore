@@ -1,0 +1,39 @@
+info.txt
+.env
+/dev_logs
+TODO.txt
+/*.md
+!README.md
+
+# FLORES+ plain text must not be published (data, translations with sources/references)
+data/
+outputs/
+outputs_*/
+analysis/tables/error_annotation_sheet*.csv
+# Large artifacts and cluster caches/venvs
+adapters/
+.hf_cache/
+.pip_cache/
+.tmp/
+.venv*/
+
+# Slurm job logs (keep directory so sbatch -o slurm/logs/... never fails)
+slurm/logs/*
+!slurm/logs/.gitkeep
+*.out
+*.err
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# IDE / OS
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store

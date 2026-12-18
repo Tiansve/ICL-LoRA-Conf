@@ -1,0 +1,6 @@
+src,lang_name,n_pairs,icl_mean_errors,lora_mean_errors,icl_omission_rate,lora_omission_rate,omission_mcnemar_p,icl_named_entity_rate,lora_named_entity_rate,named_entity_mcnemar_p,icl_wrong_language_rate,lora_wrong_language_rate,wrong_language_mcnemar_p,icl_hallucination_rate,lora_hallucination_rate,hallucination_mcnemar_p,icl_repetition_rate,lora_repetition_rate,repetition_mcnemar_p
+swh_Latn,Swahili,50,1.4,1.54,0.86,0.84,1.0,0.08,0.08,1.0,0.0,0.0,1.0,0.46,0.62,0.096252,0.0,0.0,1.0
+kaz_Cyrl,Kazakh,50,0.62,0.8,0.44,0.4,0.774414,0.08,0.18,0.0625,0.0,0.0,1.0,0.1,0.22,0.03125,0.0,0.0,1.0
+amh_Ethi,Amharic,50,1.92,2.06,0.94,0.96,1.0,0.2,0.24,0.6875,0.0,0.0,1.0,0.76,0.86,0.226562,0.02,0.0,1.0
+sat_Olck,Santali,50,2.56,2.6,1.0,1.0,1.0,0.56,0.56,1.0,0.0,0.0,1.0,1.0,1.0,1.0,0.0,0.04,0.5
+ALL,All,200,1.625,1.75,0.81,0.8,0.823803,0.23,0.265,0.118469,0.0,0.0,1.0,0.58,0.675,0.001878,0.005,0.01,1.0

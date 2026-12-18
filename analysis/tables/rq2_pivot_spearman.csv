@@ -1,0 +1,5 @@
+model,indicator,n_langs,spearman_rho,p_value
+qwen3-8b,tokenizer_parity,12,1.0,0.0
+qwen3-8b,info_parity,12,1.0,0.0
+llama3.1-8b,tokenizer_parity,12,1.0,0.0
+llama3.1-8b,info_parity,12,1.0,0.0

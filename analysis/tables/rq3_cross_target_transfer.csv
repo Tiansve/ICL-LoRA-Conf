@@ -1,0 +1,5 @@
+k_mode,include_zeroshot,predictors,interaction_mode,n_obs,n_sig_obs,sign_acc,sig_only_sign_acc,pearson_r,spearman_rho,rmse
+k20,True,tok_parity+info_parity+zeroshot,info_only,36,20,0.3889,0.4,0.7338,0.6785,2.6284
+k20,False,tok_parity+info_parity,info_only,36,20,0.6944,0.8,0.6768,0.6777,0.9162
+best,True,tok_parity+info_parity+zeroshot,info_only,36,21,0.5556,0.5238,0.6347,0.5686,2.1367
+best,False,tok_parity+info_parity,info_only,36,21,0.6667,0.7143,0.6482,0.5882,0.9635
