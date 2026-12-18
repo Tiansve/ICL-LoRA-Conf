@@ -34,8 +34,9 @@ echo "[2/4] Running Zero-Shot (k=0) into Simplified Chinese (devtest, 1012 sente
 python scripts/run_icl.py --model qwen3-8b --langs all-with-heldout --tgt cmn_Hans --k 0
 python scripts/run_icl.py --model llama3.1-8b --langs all-with-heldout --tgt cmn_Hans --k 0
 
-echo "[3/4] Running Zero-Shot (k=0) into English control for Qwen3-8B..."
+echo "[3/4] Running Zero-Shot (k=0) into English control (Qwen3-8B & Llama-3.1-8B)..."
 python scripts/run_icl.py --model qwen3-8b --langs all-with-heldout --tgt eng_Latn --k 0
+python scripts/run_icl.py --model llama3.1-8b --langs all-with-heldout --tgt eng_Latn --k 0
 
 echo "[4/4] Scoring all outputs and updating indicators/zeroshot.csv..."
 python scripts/score.py

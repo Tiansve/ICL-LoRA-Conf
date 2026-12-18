@@ -26,7 +26,7 @@ external:
 
 targets:
   - {code: cmn_Hans, name: Chinese}  # main target
-  - {code: eng_Latn, name: English}  # control target (Qwen3-8B only)
+  - {code: eng_Latn, name: English}  # control target
 
 # Reference side for tokenizer parity and information parity.
 pivot: eng_Latn

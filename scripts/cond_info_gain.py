@@ -147,9 +147,7 @@ def targets_for_model(model_key: str, tgt_tokens: list[str] | None) -> list[str]
         for t in tgt_tokens:
             config.language(t)
         return list(tgt_tokens)
-    if model_key.startswith("qwen3"):
-        return ["cmn_Hans", "eng_Latn"]
-    return ["cmn_Hans"]
+    return [lang.code for lang in config.target_languages()]
 
 
 def build_row(

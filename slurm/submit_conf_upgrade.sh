@@ -1,11 +1,12 @@
 #!/bin/bash
 # Submit incremental conference-upgrade jobs on UPPMAX Pelle.
 # Usage:
-#   bash slurm/submit_conf_upgrade.sh [--with-external] [--gpu l40s|h100] [-A uppmax2026-1-95]
+#   bash slurm/submit_conf_upgrade.sh [--with-external] [--with-llama-en] [--gpu l40s|h100] [-A uppmax2026-1-95]
 
 set -euo pipefail
 
 WITH_EXTERNAL=0
+WITH_LLAMA_EN=0
 GPU_TYPE="l40s"
 ACCOUNT="${SBATCH_ACCOUNT:-uppmax2026-1-95}"
 
@@ -13,6 +14,10 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --with-external)
             WITH_EXTERNAL=1
+            shift
+            ;;
+        --with-llama-en)
+            WITH_LLAMA_EN=1
             shift
             ;;
         --gpu)
@@ -63,6 +68,17 @@ if [[ "${WITH_EXTERNAL}" -eq 1 ]]; then
     echo "  [09] Nordic/Baltic external array (0-1)    : Job ${J_EXT}"
 fi
 
+if [[ "${WITH_LLAMA_EN}" -eq 1 ]]; then
+    J_LICL=$(sbatch --parsable -A "${ACCOUNT}" --gpus="${GPU_TYPE}:1" --export=ALL,MODEL=llama3.1-8b,TGT=eng_Latn --array=0-11 slurm/02_icl_array.sh)
+    J_LLORA=$(sbatch --parsable -A "${ACCOUNT}" --gpus="${GPU_TYPE}:1" --export=ALL,MODEL=llama3.1-8b,TGT=eng_Latn --array=0-11 slurm/05_lora_array.sh)
+    echo "  [02] Llama-3.1-8B English ICL (0-11)       : Job ${J_LICL}"
+    echo "  [05] Llama-3.1-8B English LoRA (0-11)      : Job ${J_LLORA}"
+fi
+
 echo "Monitor progress with: squeue --me"
 echo "After jobs complete, run:"
 echo "  source .venv-infer/bin/activate && python scripts/score.py && python analysis/run_all.py && deactivate"
+if [[ "${WITH_LLAMA_EN}" -eq 1 && -f "${VENV_COMET}/bin/activate" ]]; then
+    echo "To also score new Llama English outputs with COMET (cached runs are skipped):"
+    echo "  sbatch -A ${ACCOUNT} --gpus=${GPU_TYPE}:1 slurm/08_conf_comet.sh"
+fi
