@@ -48,7 +48,6 @@ def _generate_synthetic_fixture(base_dir: Path) -> tuple[Path, Path, Path, Path]
 
     rng = np.random.default_rng(42)
     info_rows = []
-    ig_rows = []
     zs_rows = []
     zs_dev_rows = []
     score_rows = []
@@ -75,14 +74,6 @@ def _generate_synthetic_fixture(base_dir: Path) -> tuple[Path, Path, Path, Path]
             zs_chrf = round(max(1.5, 42.0 * (ip ** 1.3) + (6.0 if tgt == "eng_Latn" else 0.0) + float(rng.normal(0, 1.0))), 4)
             zs_dev_chrf = round(max(1.5, zs_chrf + float(rng.normal(0, 0.4))), 4)
             off_tgt = round(max(0.0, 0.55 - ip), 4)
-            ig_norm = round(min(0.65, max(0.01, 0.55 * ip + float(rng.normal(0, 0.02)))), 4)
-            ig_rows.append({
-                "model": model, "split": "dev", "src": src, "name": row["name"], "role": row["role"],
-                "tgt": tgt, "n_sents": 997, "cond_ig": round(125.0 * ig_norm, 4),
-                "cond_ig_norm": ig_norm, "cond_ig_corpus": ig_norm,
-                "cond_info_parity": round(1.0 / (1.0 - ig_norm), 4),
-                "tgt_nll_mean": 125.0, "cond_nll_mean": round(125.0 * (1.0 - ig_norm), 2),
-            })
             zs_entry = {
                 "model": model, "src": src, "name": row["name"], "role": row["role"], "tgt": tgt,
                 "n_sents": 1012, "chrf": zs_chrf, "bleu": round(zs_chrf * 0.35, 4),
@@ -149,7 +140,6 @@ def _generate_synthetic_fixture(base_dir: Path) -> tuple[Path, Path, Path, Path]
                     })
 
     pd.DataFrame(info_rows).to_csv(ind_dir / "info_parity.csv", index=False)
-    pd.DataFrame(ig_rows).to_csv(ind_dir / "cond_info_gain.csv", index=False)
     pd.DataFrame(zs_rows).to_csv(ind_dir / "zeroshot.csv", index=False)
     pd.DataFrame(zs_dev_rows).to_csv(ind_dir / "zeroshot_dev.csv", index=False)
     scores_csv = score_dir / "scores.csv"

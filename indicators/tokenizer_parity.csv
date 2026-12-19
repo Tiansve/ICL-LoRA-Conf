@@ -27,3 +27,7 @@ llama3.1-8b,dev,dzo_Tibt,Dzongkha,source,997,319741,25792,0.0807,0.0833,320.7,25
 llama3.1-8b,dev,sat_Olck,Santali,source,997,330272,25792,0.0781,0.0796,331.27,25.87
 llama3.1-8b,dev,zul_Latn,Zulu,heldout,997,55748,25792,0.4627,0.4743,55.92,25.87
 llama3.1-8b,dev,cmn_Hans,Chinese,target,997,33545,25792,0.7689,0.8019,33.65,25.87
+qwen3-8b,dev,fao_Latn,Faroese,external,997,53272,26255,0.4928,0.5038,53.43,26.33
+qwen3-8b,dev,ltg_Latn,Latgalian,external,997,56274,26255,0.4666,0.4782,56.44,26.33
+llama3.1-8b,dev,fao_Latn,Faroese,external,997,52255,25792,0.4936,0.505,52.41,25.87
+llama3.1-8b,dev,ltg_Latn,Latgalian,external,997,55678,25792,0.4632,0.4755,55.85,25.87

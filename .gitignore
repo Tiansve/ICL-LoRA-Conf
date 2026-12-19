@@ -12,6 +12,7 @@ outputs_*/
 analysis/tables/error_annotation_sheet*.csv
 # Large artifacts and cluster caches/venvs
 adapters/
+*.tar.gz
 .hf_cache/
 .pip_cache/
 .tmp/

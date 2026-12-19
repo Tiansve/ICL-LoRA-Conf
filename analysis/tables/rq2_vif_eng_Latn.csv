@@ -1,3 +1,4 @@
-variable,vif,r_tok_parity,r_info_parity
-tok_parity,1.055,1.0,0.229
-info_parity,1.055,0.229,1.0
+variable,vif,r_tok_parity,r_info_parity,r_zeroshot_chrf
+tok_parity,1.284,1.0,0.229,0.351
+info_parity,10.413,0.229,1.0,0.944
+zeroshot_chrf,11.255,0.351,0.944,1.0

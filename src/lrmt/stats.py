@@ -90,18 +90,6 @@ def load_indicators(
         df["zeroshot_off_target"] = df["zeroshot_test_off_target"]
     df["zeroshot_split"] = "dev" if used_dev else "devtest"
 
-    ig_path = ind_dir / "cond_info_gain.csv"
-    if ig_path.is_file():
-        ig_df = pd.read_csv(ig_path)
-        ig_sub = ig_df[ig_df["tgt"] == tgt_code][
-            ["model", "src", "cond_ig", "cond_ig_norm", "cond_info_parity"]
-        ]
-        df = df.merge(ig_sub, on=["model", "src"], how="left")
-    else:
-        df["cond_ig"] = np.nan
-        df["cond_ig_norm"] = np.nan
-        df["cond_info_parity"] = np.nan
-
     return df.reset_index(drop=True)
 
 
@@ -322,7 +310,7 @@ def build_rq1_pattern_table(
 
     pat_df = pd.DataFrame(rows)
     if ind_df is not None and not ind_df.empty and not pat_df.empty:
-        ind_cols = [c for c in ("model", "src", "tok_parity", "info_parity", "zeroshot_chrf", "cond_ig_norm") if c in ind_df.columns]
+        ind_cols = [c for c in ("model", "src", "tok_parity", "info_parity", "zeroshot_chrf") if c in ind_df.columns]
         pat_df = pat_df.merge(ind_df[ind_cols], on=["model", "src"], how="left")
         sort_col = "info_parity" if pat_df["info_parity"].notna().any() else "tok_parity"
         pat_df = pat_df.sort_values(["model", sort_col, "src"], ascending=[True, True, True]).reset_index(drop=True)
@@ -632,9 +620,12 @@ def predict_cross_target(
     *,
     include_zeroshot: bool = True,
     predictors: Sequence[str] | None = None,
+    estimator: str = "ols",
     interaction_mode: str = "auto",
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Fit standardized OLS on train_feat_df and evaluate out-of-sample on test_feat_df."""
+    """Fit standardized OLS or Ridge on train_feat_df and evaluate out-of-sample on test_feat_df."""
+    if estimator not in ("ols", "ridge"):
+        raise ValueError(f"estimator must be 'ols' or 'ridge', got {estimator!r}")
     pred_cols = _resolve_predictors(include_zeroshot, predictors)
     if interaction_mode == "auto":
         interaction_mode = "info_only" if len(train_feat_df) <= 36 else "all"
@@ -648,17 +639,17 @@ def predict_cross_target(
         scaler.transform(test_feat_df[scale_cols]), columns=scale_cols, index=test_feat_df.index
     )
 
-    x_train = sm.add_constant(
-        _design_matrix_from_scaled(train_scaled, predictors=pred_cols, interaction_mode=interaction_mode),
-        has_constant="add",
-    )
-    x_test = sm.add_constant(
-        _design_matrix_from_scaled(test_scaled, predictors=pred_cols, interaction_mode=interaction_mode),
-        has_constant="add",
-    )
+    x_train_raw = _design_matrix_from_scaled(train_scaled, predictors=pred_cols, interaction_mode=interaction_mode)
+    x_test_raw = _design_matrix_from_scaled(test_scaled, predictors=pred_cols, interaction_mode=interaction_mode)
     y_train = train_feat_df["delta_chrf"].to_numpy(dtype=np.float64)
-    ols_fit = sm.OLS(y_train, x_train).fit()
-    y_pred = ols_fit.predict(x_test).to_numpy(dtype=np.float64)
+
+    if estimator == "ols":
+        ols_fit = sm.OLS(y_train, sm.add_constant(x_train_raw, has_constant="add")).fit()
+        y_pred = ols_fit.predict(sm.add_constant(x_test_raw, has_constant="add")).to_numpy(dtype=np.float64)
+    else:
+        ridge = RidgeCV(alphas=np.logspace(-2, 3, 50))
+        ridge.fit(x_train_raw.to_numpy(dtype=np.float64), y_train)
+        y_pred = ridge.predict(x_test_raw.to_numpy(dtype=np.float64))
 
     keep = [c for c in ("model", "src", "tgt", "n", "sig_dir", "delta_chrf") if c in test_feat_df.columns]
     out_df = test_feat_df[keep].copy().rename(columns={"delta_chrf": "obs_delta"})
@@ -674,6 +665,7 @@ def predict_cross_target(
     sig_acc = round(float(sig_sub["sign_correct"].mean()), 4) if not sig_sub.empty else np.nan
 
     summary = {
+        "estimator": estimator,
         "include_zeroshot": "zeroshot" in pred_cols,
         "predictors": "+".join(pred_cols),
         "interaction_mode": interaction_mode,

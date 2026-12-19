@@ -240,6 +240,7 @@ def main() -> int:
                 model=spec.hf_id,
                 revision=spec.revision,
                 dtype="bfloat16",
+                max_model_len=4096,
                 gpu_memory_utilization=0.90,
             )
             score_fn = lambda sp: score_spans_vllm(llm, sp)  # noqa: E731

@@ -1,4 +1,4 @@
-"""RQ2 Analysis: Predicting Delta = chrF(LoRA) - chrF(ICL) from training-free indicators."""
+"""RQ2 Analysis: Predicting Delta = chrF(LoRA) - chrF(ICL) from the 3 training-free indicators."""
 
 from __future__ import annotations
 
@@ -17,6 +17,11 @@ import pandas as pd
 from lrmt import config, stats
 
 log = logging.getLogger("rq2")
+
+MODEL_LABELS = {
+    "qwen3-8b": "Qwen3-8B",
+    "llama3.1-8b": "Llama-3.1-8B",
+}
 
 
 def plot_rq2_diagnostics(
@@ -103,62 +108,53 @@ def plot_rq2_diagnostics(
     return saved
 
 
-def _evaluate_ig_candidates(
+def run_three_indicator_ablation(
     scopes: list[tuple[str, pd.DataFrame]],
     *,
     tgt_code: str,
+    zs_split: str,
     tables_dir: Path,
-) -> None:
-    rows: list[dict[str, Any]] = []
-    specs = [
-        ("parity_only", ["tok_parity", "info_parity"]),
-        ("cond_ig_only", ["cond_ig_norm"]),
-        ("parity_plus_cond_ig", ["tok_parity", "info_parity", "cond_ig_norm"]),
-        ("parity_plus_zeroshot", ["tok_parity", "info_parity", "zeroshot"]),
+) -> pd.DataFrame:
+    """Evaluate all subsets of the 3-indicator hierarchy (TP, IP, dev Zero-shot) under k=20."""
+    ladder = [
+        ("tp_only", ["tok_parity"]),
+        ("ip_only", ["info_parity"]),
+        ("zeroshot_only", ["zeroshot"]),
+        ("tp_plus_ip", ["tok_parity", "info_parity"]),
+        ("ip_plus_zeroshot", ["info_parity", "zeroshot"]),
+        ("tp_plus_ip_plus_zeroshot", ["tok_parity", "info_parity", "zeroshot"]),
     ]
+    rows: list[dict[str, Any]] = []
     for scope_name, scope_raw in scopes:
-        if "cond_ig_norm" not in scope_raw.columns or not scope_raw["cond_ig_norm"].notna().all():
-            continue
-        feat_df = stats.prepare_rq2_features(scope_raw, pivot="eng", extra_cols=("cond_ig_norm",))
-        if len(feat_df) < 6:
-            continue
-        base_r: float | None = None
-        for label, preds in specs:
-            _, fit_meta = stats.fit_rq2_full_models(feat_df, predictors=preds)
-            _, lolo_sum = stats.run_lolo_cv(feat_df, predictors=preds, estimator="ols")
-            if not lolo_sum:
+        pivots = ("eng", "zh") if scope_name == "pooled" else ("eng",)
+        for pivot in pivots:
+            feat_df = stats.prepare_rq2_features(scope_raw, pivot=pivot)
+            if len(feat_df) < 6:
                 continue
-            if label == "parity_only":
-                base_r = float(lolo_sum["pearson_r"])
-            r50 = float(lolo_sum.get("within_r_N50", np.nan))
-            r200 = float(lolo_sum.get("within_r_N200", np.nan))
-            s_acc = float(lolo_sum["sign_acc"])
-            logn_acc = float(lolo_sum["logn_only_sign_acc"])
+            for subset_tag, preds in ladder:
+                _, fit_meta = stats.fit_rq2_full_models(feat_df, predictors=preds)
+                for estimator in ("ols", "ridge"):
+                    _, lolo_sum = stats.run_lolo_cv(feat_df, predictors=preds, estimator=estimator)
+                    if not lolo_sum:
+                        continue
+                    rows.append({
+                        "k_mode": "k20",
+                        "zeroshot_split": zs_split,
+                        "model_scope": scope_name,
+                        "tgt": tgt_code,
+                        "pivot": pivot,
+                        "subset": subset_tag,
+                        "full_r2": fit_meta["r2"],
+                        "full_adj_r2": fit_meta["adj_r2"],
+                        **lolo_sum,
+                    })
 
-            if "cond_ig_norm" in preds:
-                if s_acc > logn_acc and r50 >= 0.50 and r200 >= 0.50:
-                    decision = "strong_adopt"
-                elif s_acc >= logn_acc or (base_r is not None and float(lolo_sum["pearson_r"]) - base_r >= 0.05):
-                    decision = "moderate_discuss"
-                else:
-                    decision = "drop"
-            else:
-                decision = "reference"
-
-            rows.append({
-                "model_scope": scope_name,
-                "tgt": tgt_code,
-                "k_mode": "k20",
-                "candidate": label,
-                "decision": decision,
-                "full_r2": fit_meta["r2"],
-                **lolo_sum,
-            })
-
-    if rows:
-        out_p = tables_dir / f"rq2_indicator_candidates_{tgt_code}.csv"
-        pd.DataFrame(rows).to_csv(out_p, index=False)
-        log.info("wrote %d candidate indicator evaluation rows to %s", len(rows), out_p)
+    out_df = pd.DataFrame(rows)
+    if not out_df.empty:
+        out_p = tables_dir / f"rq2_indicator_ablation_{tgt_code}.csv"
+        out_df.to_csv(out_p, index=False)
+        log.info("wrote %d 3-indicator ablation rows to %s", len(out_df), out_p)
+    return out_df
 
 
 def run_rq2(
@@ -184,10 +180,7 @@ def run_rq2(
     if not spearman_df.empty:
         spearman_df.to_csv(tables_dir / "rq2_pivot_spearman.csv", index=False)
 
-    vif_cols = ["tok_parity", "info_parity", "zeroshot_chrf"]
-    if "cond_ig_norm" in ind_df.columns and ind_df["cond_ig_norm"].notna().all():
-        vif_cols.append("cond_ig_norm")
-    vif_df = stats.compute_vif_table(ind_df, vif_cols)
+    vif_df = stats.compute_vif_table(ind_df, ["tok_parity", "info_parity", "zeroshot_chrf"])
     if not vif_df.empty:
         vif_df.to_csv(tables_dir / f"rq2_vif_{tgt_code}.csv", index=False)
 
@@ -215,7 +208,7 @@ def run_rq2(
             scopes.append((models_present[0], rq2_raw))
 
         if k_mode == "k20":
-            _evaluate_ig_candidates(scopes, tgt_code=tgt_code, tables_dir=tables_dir)
+            run_three_indicator_ablation(scopes, tgt_code=tgt_code, zs_split=zs_split, tables_dir=tables_dir)
 
         for scope_name, scope_raw in scopes:
             for pivot in ("eng", "zh"):
@@ -268,14 +261,15 @@ def run_rq2(
                             )
 
                         if k_mode == "k20" and include_zs and estimator == "ols":
-                            if scope_name == "qwen3-8b" and pivot == "eng":
+                            if scope_name in MODEL_LABELS and pivot == "eng":
+                                m_label = MODEL_LABELS[scope_name]
                                 if len(scopes) == 1:
                                     primary_lolo_df, primary_coef_df, primary_meta = pred_df, coef_df, lolo_sum
                                 else:
                                     plot_rq2_diagnostics(
                                         pred_df, coef_df, lolo_sum,
                                         tgt_code=tgt_code, out_dir=out_dir / "figures",
-                                        stem_suffix="qwen3-8b", title_tag=f"{tgt_code}, Qwen3-8B, k=20",
+                                        stem_suffix=scope_name, title_tag=f"{tgt_code}, {m_label}, k=20",
                                     )
                             elif scope_name == "pooled" and pivot == "eng":
                                 primary_lolo_df, primary_coef_df, primary_meta = pred_df, coef_df, lolo_sum

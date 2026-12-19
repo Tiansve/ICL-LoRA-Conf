@@ -1,5 +1,9 @@
-model,k_mode,include_zeroshot,predictors,interaction_mode,n_obs,n_sig_obs,sign_acc,sig_only_sign_acc,pearson_r,spearman_rho,rmse
-qwen3-8b,k20,True,tok_parity+info_parity+zeroshot,info_only,36,20,0.3889,0.4,0.7338,0.6785,2.6284
-qwen3-8b,k20,False,tok_parity+info_parity,info_only,36,20,0.6944,0.8,0.6768,0.6777,0.9162
-qwen3-8b,best,True,tok_parity+info_parity+zeroshot,info_only,36,21,0.5556,0.5238,0.6347,0.5686,2.1367
-qwen3-8b,best,False,tok_parity+info_parity,info_only,36,21,0.6667,0.7143,0.6482,0.5882,0.9635
+model,k_mode,estimator,include_zeroshot,predictors,interaction_mode,n_obs,n_sig_obs,sign_acc,sig_only_sign_acc,pearson_r,spearman_rho,rmse
+llama3.1-8b,k20,ols,True,tok_parity+info_parity+zeroshot,info_only,36,28,0.8889,1.0,0.8371,0.845,1.1765
+llama3.1-8b,k20,ols,False,tok_parity+info_parity,info_only,36,28,0.9167,0.9643,0.8223,0.8301,0.8978
+llama3.1-8b,best,ols,True,tok_parity+info_parity+zeroshot,info_only,36,30,0.9167,1.0,0.8638,0.8734,1.0308
+llama3.1-8b,best,ols,False,tok_parity+info_parity,info_only,36,30,0.9167,0.9667,0.8487,0.8538,0.8454
+qwen3-8b,k20,ols,True,tok_parity+info_parity+zeroshot,info_only,36,20,0.3889,0.4,0.7198,0.6674,2.6666
+qwen3-8b,k20,ols,False,tok_parity+info_parity,info_only,36,20,0.6944,0.8,0.6768,0.6777,0.9162
+qwen3-8b,best,ols,True,tok_parity+info_parity+zeroshot,info_only,36,21,0.5833,0.5714,0.6167,0.5653,2.1357
+qwen3-8b,best,ols,False,tok_parity+info_parity,info_only,36,21,0.6667,0.7143,0.6482,0.5882,0.9635

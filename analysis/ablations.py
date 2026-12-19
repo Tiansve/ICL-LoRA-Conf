@@ -220,19 +220,26 @@ def summarize_external_validation(
                 ex_m = stats.prepare_rq2_features(ext_raw[ext_raw["model"] == model_key], pivot="eng")
                 if len(tr_m) < 6 or ex_m.empty:
                     continue
-                for include_zs in (True, False):
-                    pred_df, s = stats.predict_cross_target(
-                        tr_m, ex_m, include_zeroshot=include_zs, interaction_mode="info_only"
-                    )
-                    pred_df.insert(0, "k_mode", k_mode)
-                    pred_df.insert(1, "include_zeroshot", include_zs)
-                    pred_tables.append(pred_df)
-                    sum_rows.append({
-                        "model": model_key,
-                        "tgt": tgt_code,
-                        "k_mode": k_mode,
-                        **s,
-                    })
+                for subset_tag, preds in [
+                    ("tp_plus_ip_plus_zeroshot", ["tok_parity", "info_parity", "zeroshot"]),
+                    ("ip_plus_zeroshot", ["info_parity", "zeroshot"]),
+                    ("tp_plus_ip", ["tok_parity", "info_parity"]),
+                ]:
+                    for estimator in ("ols", "ridge"):
+                        pred_df, s = stats.predict_cross_target(
+                            tr_m, ex_m, predictors=preds, estimator=estimator, interaction_mode="info_only"
+                        )
+                        pred_df.insert(0, "k_mode", k_mode)
+                        pred_df.insert(1, "subset", subset_tag)
+                        pred_df.insert(2, "estimator", estimator)
+                        pred_tables.append(pred_df)
+                        sum_rows.append({
+                            "model": model_key,
+                            "tgt": tgt_code,
+                            "k_mode": k_mode,
+                            "subset": subset_tag,
+                            **s,
+                        })
 
     if sum_rows:
         pd.concat(pred_tables, ignore_index=True).to_csv(

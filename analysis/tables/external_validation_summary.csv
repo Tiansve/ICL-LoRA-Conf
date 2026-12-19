@@ -1,0 +1,13 @@
+model,tgt,k_mode,subset,estimator,include_zeroshot,predictors,interaction_mode,n_obs,n_sig_obs,sign_acc,sig_only_sign_acc,pearson_r,spearman_rho,rmse
+qwen3-8b,cmn_Hans,k20,tp_plus_ip_plus_zeroshot,ols,True,tok_parity+info_parity+zeroshot,info_only,6,5,0.6667,0.8,0.9435,0.9429,2.0635
+qwen3-8b,cmn_Hans,k20,tp_plus_ip_plus_zeroshot,ridge,True,tok_parity+info_parity+zeroshot,info_only,6,5,0.6667,0.8,0.9424,0.9429,1.9982
+qwen3-8b,cmn_Hans,k20,ip_plus_zeroshot,ols,True,info_parity+zeroshot,info_only,6,5,0.6667,0.8,0.9435,0.9429,2.0682
+qwen3-8b,cmn_Hans,k20,ip_plus_zeroshot,ridge,True,info_parity+zeroshot,info_only,6,5,0.6667,0.8,0.9423,0.9429,1.9992
+qwen3-8b,cmn_Hans,k20,tp_plus_ip,ols,False,tok_parity+info_parity,info_only,6,5,1.0,1.0,0.9146,0.9429,1.6554
+qwen3-8b,cmn_Hans,k20,tp_plus_ip,ridge,False,tok_parity+info_parity,info_only,6,5,1.0,1.0,0.9151,0.9429,1.7421
+qwen3-8b,cmn_Hans,best,tp_plus_ip_plus_zeroshot,ols,True,tok_parity+info_parity+zeroshot,info_only,6,5,0.6667,0.8,0.9334,0.9429,1.9849
+qwen3-8b,cmn_Hans,best,tp_plus_ip_plus_zeroshot,ridge,True,tok_parity+info_parity+zeroshot,info_only,6,5,0.6667,0.8,0.9295,0.9429,1.8986
+qwen3-8b,cmn_Hans,best,ip_plus_zeroshot,ols,True,info_parity+zeroshot,info_only,6,5,0.6667,0.8,0.9326,0.9429,2.0373
+qwen3-8b,cmn_Hans,best,ip_plus_zeroshot,ridge,True,info_parity+zeroshot,info_only,6,5,0.6667,0.8,0.9283,0.9429,1.9318
+qwen3-8b,cmn_Hans,best,tp_plus_ip,ols,False,tok_parity+info_parity,info_only,6,5,1.0,1.0,0.8987,0.9429,1.6535
+qwen3-8b,cmn_Hans,best,tp_plus_ip,ridge,False,tok_parity+info_parity,info_only,6,5,1.0,1.0,0.8987,0.9429,1.7442
